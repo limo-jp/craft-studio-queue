@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ order.item_title }} ({{ order.get_status_display }})</h2>
+<p><strong>Client:</strong> {{ order.client_name }} ({{ order.client_contact }})</p>
+<p><strong>Due Date:</strong> {{ order.due_date }}</p>
+<p><strong>Specs:</strong> {{ order.custom_specs }}</p>
+<p>
+  <strong>Quoted:</strong> {{ order.quoted_price }} |
+  <strong>Deposit Paid:</strong> {{ order.deposit_paid }} |
+  <strong>Balance Due:</strong> {{ order.balance_due }} |
+  <strong>Materials:</strong> {{ order.material_total }} |
+  <strong>Est. Profit:</strong> {{ order.estimated_profit }}
+</p>
+
+{% if can_edit %}
+  <a href="{% url 'order_update' order.pk %}">Edit Order</a>
+{% endif %}
+{% if can_delete %}
+  | <a href="{% url 'order_delete' order.pk %}">Delete Order</a>
+{% endif %}
+
+<h3>Materials Used</h3>
+<ul>
+  {% for mat in materials %}
+    <li>{{ mat.material_name }} (x{{ mat.quantity }}) — {{ mat.cost }}</li>
+  {% empty %}
+    <li>No materials logged yet.</li>
+  {% endfor %}
+</ul>
+
+{% if can_edit %}
+  <h4>Add Material Cost</h4>
+  <form method="post">
+    {% csrf_token %}
+    {{ mat_form.as_p }}
+    <button type="submit">Add Material</button>
+  </form>
+{% endif %}
+{% endblock %}

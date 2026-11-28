@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold mb-0">Craft Order Queue & Studio Dashboard</h2>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-6">
+    <div class="p-3 rounded bg-light border text-center">
+      <small class="text-muted d-block">Open Orders</small>
+      <strong class="fs-5">{{ open_orders_count }}</strong>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="p-3 rounded bg-light border text-center">
+      <small class="text-muted d-block">Quoted Total</small>
+      <strong class="fs-5">{{ total_quoted }}</strong>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="p-3 rounded bg-light border text-center">
+      <small class="text-muted d-block">Deposits Paid</small>
+      <strong class="fs-5 text-success">{{ total_deposits }}</strong>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="p-3 rounded bg-light border text-center">
+      <small class="text-muted d-block">Materials Cost</small>
+      <strong class="fs-5 text-danger">{{ total_materials }}</strong>
+    </div>
+  </div>
+  <div class="col-md-3 col-12">
+    <div class="p-3 rounded text-center" style="background-color:#f3e9df;">
+      <small class="text-muted d-block">Est. Margin</small>
+      <strong class="fs-5 text-dark">{{ net_margin }}</strong>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-secondary d-flex justify-content-between align-items-center flex-wrap">
+  <div>
+    <strong>Exchange Rate (KES → {{ currency }}):</strong> {{ rate }}
+    <span class="badge bg-dark ms-1">{% if is_live_rate %}Live API{% else %}Fallback Rate{% endif %}</span>
+  </div>
+  <div>
+    Converted Total: <strong>{{ converted_revenue }} {{ currency }}</strong>
+  </div>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+  <div class="col-auto">
+    <label class="form-label fw-semibold mb-1">Status</label>
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All</option>
+      {% for code, label in status_choices %}
+        <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <label class="form-label fw-semibold mb-1">Currency</label>
+    <select name="currency" class="form-select form-select-sm">
+      <option value="KES" {% if currency == "KES" %}selected{% endif %}>KES (KSh)</option>
+      <option value="USD" {% if currency == "USD" %}selected{% endif %}>USD</option>
+      <option value="EUR" {% if currency == "EUR" %}selected{% endif %}>EUR</option>
+      <option value="GBP" {% if currency == "GBP" %}selected{% endif %}>GBP</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-sm btn-craft">Filter / Convert</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Item</th>
+        <th>Client</th>
+        <th>Due Date</th>
+        <th>Status</th>
+        <th>Balance Due</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><a class="fw-semibold text-decoration-none" href="{% url 'order_detail' order.pk %}">{{ order.item_title }}</a></td>
+        <td>{{ order.client_name }}</td>
+        <td>{{ order.due_date }}</td>
+        <td><span class="badge bg-secondary">{{ order.get_status_display }}</span></td>
+        <td>{{ order.balance_due }}</td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'order_update' order.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'order_delete' order.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No orders yet. Click "+ New Order" to add one.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

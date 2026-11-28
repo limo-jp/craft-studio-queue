@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Delete "{{ order.item_title }}"?</h2>
+<p>This cannot be undone.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Yes, Delete</button>
+  <a href="{% url 'order_detail' order.pk %}">Cancel</a>
+</form>
+{% endblock %}
